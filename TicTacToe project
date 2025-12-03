@@ -1,0 +1,273 @@
+from tkinter import *
+import random
+import sys
+
+def initialise():
+    #declare spaces global
+    global spaces
+    spaces = [0,0,0,0,0,0,0,0,0]
+    #declare game_over global and present values
+    global game_over
+    game_over = False
+    #declare global buttons (holder for Tk button variables)
+    global buttons
+    buttons = []
+    #declare global labels  (holder for Tk label variables)
+    global labels
+    labels = []
+    #call start function to start running the program
+    start()
+
+def start(): #prepares root window
+    #declare global called 'root'
+    global root
+
+    #build tkinter window
+    root = Tk()
+    root.wm_title('Noughts and Crosses')
+    root.minsize(width=170, height=300) #try adjusting these
+    
+    # Save root to main module globals
+    import sys
+    sys.modules['__main__'].__dict__['root'] = root
+
+    #building grid (horizonal and vertical lines) using loop (use a 'for' loop?)
+    #loop to make variable r go 0, 2, 4
+    for r in [0,2,4]:
+        Label(root, text='|', font =("Consolas", 15, "bold")).grid(row=r, column=1)
+        Label(root, text='|', font =("Consolas", 15, "bold")).grid(row=r, column=3)
+    #end of loop
+    #loop to make c go 0,1,2,3,4
+    for c in range(0,5):
+        if c in [1,3]: 
+            Label(root, text='+', font =("Consolas", 25, "bold")).grid(row=1,column=c)
+            Label(root, text='+', font =("Consolas", 25, "bold")).grid(row=3,column=c)
+
+        else:
+            Label(root, text='━', font =("Consolas", 15, "bold")).grid(row=1,column=c)
+            Label(root, text='━', font =("Consolas", 15, "bold")).grid(row=3,column=c)
+    #end of loop
+
+    #call update_board function
+    update_board()
+
+def update_board(): #function to check if anyone has won and update the board
+    #check if anyone has won
+    #if detect win returns false, no winner, otherwise winner's name is returned
+    if detect_win() != False: #if someone has won
+        winner = detect_win() #get name of winner
+        win_text = "Winner is: " + detect_win() #output name of winner
+        Label(root, text=win_text).grid(row=5, column=0, columnspan=5)
+    elif not (0 in spaces): #if nobody has won AND there are no blank spaces...
+        #....it must be a draw
+        Label(root, text="Draw!").grid(row=5, column=0, columnspan=5) #output 'draw'
+    #clear out TK buttons for refresh
+    for button in buttons:
+        button.grid_forget()
+    #clear out TK labels for refresh
+    for label in labels:
+        label.grid_forget()
+
+    #create and position buttons and labels using loops
+    x = 0 #x position
+    y = 0 #y position
+    n = 0 #index of button/label
+    for space in spaces:
+        if space == 0: #space not used yet, display button
+            button = Button(root, text="  ", command=lambda n=n: take_moves(n), font=("Consolas", 20, "bold"), width=5, height=2)
+            button.grid(row=y, column=x,)
+            buttons.append(button)	
+        else: #space has been used, so we should display value			
+            label = Label(root, text=decode_symbol(space), font=("Consolas", 20, "bold")) #convert 1/2 into X/O
+            label.grid(row=y, column=x, padx=30, pady=25)
+            labels.append(label)
+        x = x + 2 #move across 2
+        if x>4: #if end of row
+            x = 0 #...move to start
+            y = y + 2 #...of next row
+        n = n + 1 #increment button/label index
+
+def decode_symbol(code): #change code to symbol i.e. 0/1/2 => space/X/O
+      #YOU code this. I did it in 2 lines!
+
+      codes = {0:[],
+               1:"X",
+               2:"O"}
+      if code not in codes:
+            sys.exit(0) 
+      
+      return codes[code]    
+
+def take_moves (usermove): #facilitates move
+        #player move
+        if usermove in available_spaces(): #if space requested by GUI is available
+                spaces[usermove] = 1 #save user move
+        else:
+                print("Error in function text_move: impossible move requested.")
+                sys.exit(0)
+        if detect_win()==False: #if nobody has won yet, let the computer take a move
+                if len(available_spaces())>0: #computer move
+                        winning_move = take_the_win() #get winning move
+                        blocking_move = block() #get blocking move
+                        threat_move = double_threat() #get double threat move
+                        if winning_move != False:
+                            spaces[winning_move] = 2 #save computer move
+                        elif blocking_move != False:  #only blocking move available
+                            spaces[blocking_move] = 2 #save computer move
+                        elif threat_move != False: #only double threat available
+                            spaces[threat_move] = 2 #save computer move
+                        else:
+                            move = random.choice(available_spaces()) #just random selection
+                            spaces[move] = 2 #save computer move           
+        else:
+                game_over = True #no spaces available, must be the end of the game
+        update_board() #refresh board
+
+def take_the_win(): #check if computer can win and take the winning move
+    global spaces
+    
+    #check rows
+    row1 = [spaces[0],spaces[1],spaces[2]]
+    row2 = [spaces[3],spaces[4],spaces[5]]
+    row3 = [spaces[6],spaces[7],spaces[8]]
+    #check diagonals
+    row4 = [spaces[0],spaces[4],spaces[8]]
+    row5 = [spaces[2],spaces[4],spaces[6]]
+    #check columns
+    row6 = [spaces[0],spaces[3],spaces[6]]
+    row7 = [spaces[1],spaces[4],spaces[7]]
+    row8 = [spaces[2],spaces[5],spaces[8]]
+    rows = [row1, row2, row3, row4, row5, row6, row7, row8]
+    correction = [0,3,6,0,2,0,1,2] #to adjust index for columns and diagonals
+    
+    for i in range(0,len(rows)):
+        this_row = rows[i]
+        two_num = this_row.count(2)
+        zero_num = this_row.count(0)
+        if two_num == 2 and zero_num == 1:
+            zero_index = this_row.index(0) #find index of empty space
+            if i < 3:
+                return zero_index + (i * 3) #for rows 0,1,2 return index of winning move 
+            elif i >= 5:
+                return zero_index * 3 + correction[i] #for rows 5,6,7 return index of winning move 
+            elif i == 3:
+                return zero_index * 4 #for diagolal 0,4,8 return index of winning move 
+            elif i == 4:
+                return zero_index * 2 + 2 #for diagonal 2,4,6 return index of winning move
+    
+    return False
+  
+def block(): #check if computer can block and take the blocking move
+    global spaces
+    
+    #check rows
+    row1 = [spaces[0],spaces[1],spaces[2]]
+    row2 = [spaces[3],spaces[4],spaces[5]]
+    row3 = [spaces[6],spaces[7],spaces[8]]
+    #check diagonals
+    row4 = [spaces[0],spaces[4],spaces[8]]
+    row5 = [spaces[2],spaces[4],spaces[6]]
+    #check columns
+    row6 = [spaces[0],spaces[3],spaces[6]]
+    row7 = [spaces[1],spaces[4],spaces[7]]
+    row8 = [spaces[2],spaces[5],spaces[8]]
+    rows = [row1, row2, row3, row4, row5, row6, row7, row8]
+    correction = [0,3,6,0,2,0,1,2] #to adjust index for columns and diagonals
+    
+    for i in range(0,len(rows)):
+        this_row = rows[i]
+        one_num = this_row.count(1)
+        zero_num = this_row.count(0)
+        if one_num == 2 and zero_num == 1:
+            zero_index = this_row.index(0) #find index of empty space
+            if i < 3:
+                return zero_index + (i * 3) #for rows 0,1,2 return index of blocking move 
+            elif i >= 5:
+                return zero_index * 3 + correction[i] #for rows 5,6,7 return index of blocking move 
+            elif i == 3:
+                return zero_index * 4 #for diagolal 0,4,8 return index of blocking move 
+            elif i == 4:
+                return zero_index * 2 + 2 #for diagonal 2,4,6 return index of blocking move
+    
+    
+    return False
+
+def double_threat():
+    global spaces
+    double_threat_condition = False
+    #check rows
+    row1 = [spaces[0],spaces[1],spaces[2]]
+    row2 = [spaces[3],spaces[4],spaces[5]]
+    row3 = [spaces[6],spaces[7],spaces[8]]
+    #check diagonals
+    row4 = [spaces[0],spaces[4],spaces[8]]
+    row5 = [spaces[2],spaces[4],spaces[6]]
+    #check columns
+    row6 = [spaces[0],spaces[3],spaces[6]]
+    row7 = [spaces[1],spaces[4],spaces[7]]
+    row8 = [spaces[2],spaces[5],spaces[8]]
+    rows = [row1, row2, row3, row4, row5, row6, row7, row8]
+    correction = [0,3,6,0,2,0,1,2] #to adjust index for columns and diagonals
+    corners = [0,2,6,8]
+    available_corners = []
+    for i in corners:
+        if spaces[i] == 0:
+            available_corners.append(i) #list of available corners
+
+        # Important# # create double threat only if at least two corners are available new function
+
+    if len(available_corners) < 2:
+         double_threat_condition = False #not enough corners to create double threat
+    elif len(available_corners) >= 2:
+         double_threat_condition = True 
+         double_threat_index = random.choice(available_corners)
+         return double_threat_index #return random available corner as double threat move
+    else:
+         return False
+
+def available_spaces():
+    #create an empty list called 'available_spaces'
+    available_spaces = []
+    #for each item in spaces
+    for i in range(len(spaces)):
+        #if the contents of the item is 0
+        if spaces[i] == 0:
+            #append the index of that item to the list 'available_spaces'
+            available_spaces.append(i)
+
+    #return the final list
+    return(available_spaces)
+
+def detect_win(): #detects if a player has won. Returns the 'winner' or False
+    #check diagonals
+    winner = 0 #a random assignment so if-else loop at end of function works
+    if spaces[0] == spaces[4] == spaces[8] != 0: #if they are equal and not equal to zero (unused)
+        game_over = True #win detected so game over
+        winner = spaces[0] #use contents of one of spaces to identify winner
+    if spaces[6] == spaces[4] == spaces[2] != 0:
+        game_over = True #win detected so game over
+        winner = spaces[6] #use contents of one of spaces to identify winner
+    #check horizontals
+    for x in range (0,3): 
+        start = x * 3 #displace by three for new row
+        if spaces[start] == spaces[start + 1] == spaces[start + 2] != 0: #if they are equal and not equal to zero (unused)
+            game_over = True #win detected so game over
+            winner = spaces[start] #use contents of one of spaces to identify winner
+    #check verticals
+    for x in range (0,3): 
+        start = x #start in pos 0,1,2 (top row of grid)
+        if spaces[start] == spaces[start + 3] == spaces[start + 6] != 0: #if they are equal and not equal to zero (unused)
+            game_over = True #win detected so game over
+            winner = spaces[start] #use contents of one of spaces to identify winner
+    #convert winner number into text, 1 => player, 2 => computer
+    if winner == 1:
+        winner = 'player'
+    elif winner == 2:
+        winner = 'computer'
+    else:
+        winner = False
+    return winner
+
+
+initialise()
+root.mainloop()
