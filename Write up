@@ -1,0 +1,253 @@
+The program uses python and imports the Tkinter GUI library to create a Tic Tac Toe game that allows the user to play against  a basic AI system that makes intelligent moves based on pattern recognition.  
+
+A flow diagram to describe the overall flow of the game: 
+
+initialise() 
+
+↓ 
+
+start() 
+
+↓ 
+
+update_board() 
+
+↓ 
+
+Player clicks → take_moves() 
+
+↓ 
+
+Computer AI → take_the_win() / block() / double_threat() 
+
+↓ 
+
+update_board() 
+
+↓ 
+
+detect_win() 
+
+↓ 
+
+Play Again? → play_again() → update_board() 
+
+The program begins by calling the initilise() function. This function prepares every essential variable. The program uses the spaces global variable so all functions can share the same data.  
+
+spaces = [0,0,0,0,0,0,0,0,0] 
+
+The list represents the 3 by 3 Tic Tac Toe board; each index corresponds to a square. In the list it stores the current state of the board. Each element in the list either contains 0: an empty space, 1: a player move - X, or 2 a computer move – O. 
+
+0 
+
+1 
+
+2 
+
+ 
+
+0 
+
+1 
+
+2 
+
+ 
+
+ 
+
+X 
+
+O 
+
+3 
+
+4 
+
+5 
+
+ 
+
+1 
+
+1 
+
+1 
+
+ 
+
+X 
+
+X 
+
+X 
+
+6 
+
+7 
+
+8 
+
+ 
+
+0 
+
+2 
+
+2 
+
+ 
+
+ 
+
+O 
+
+O 
+
+ 
+
+Other global variables in the initialise() function include player_score and computer_score to track wins, buttons and labels, which store the Tkinter objects currently visible, tally_text, a Tkinter string variable used to store the player scores and computer scores in a tally form and game_over which indicates if the round is finished. Using global variables allows all the functions to use the same data. 
+
+After initialising the variables, the start() function is called. The start() function creates the Tkinter window root, sets the window size and uses a for loop with labels containing verticle bars (|), horizontal lines (_) and pluses (+) to create the Tic Tac Toe grid. Once the grid is created the scoreboard is created at the bottom of the window. The start() function then calls the update_board() function. 
+
+The update_board() function begins by calling detect_win(), which checks all 8 possible wins to win. It checks if a player has three of their symbols in a line in the 3 rows, 3 columns, and 2 diagonals. If a player has 3 of their symbols in a line, detect_win() returns the winner as either the “player” or the “computer”. This result then triggers the score to update using the tally_text, player_score and computer_score variables. If the board contains no zeros and there is no winner, then the game is declared a draw. Since the board changes after each move, the update_board() function removes all previous buttons and labels by using .grid_forget() on the buttons and labels, then rebuilding the board. If a space contains a 0 the function creates a button that the player can click on. If a space contains a 1 or a 2, the function creates a label showing X’s and O’s respectively. This allows the user to only be able to interact with the empty sqaures. 
+
+When the user clicks on a button, the program runs the function take_moves() and passes the parameter usermove. The function starts with running the function available_ spaces() which returns a list of indexes, which refer to the open spaces. The player’s move is recorded as an “X” using the line spaces[usermove] = 1. If the player has not won and the board is not full, the computer then makes a move. 
+
+The computer’s logic is decided by the functions, take_the_win(), block(), double_threat(), and organised in take_moves(). The function Take_the_win() looks through every row, column and diagonal. If it finds 2 2’s and a 0, it returns the index of the 0, which is passed into take_moves(), so the 0 can be replaced by a 2 and the computer can win. The function block() looks through every row, column and diagonal. If it finds 2 1’s and a 0, it returns the index of the 0, which is passed into take_moves(), so the 0 can be replaced by a 2 and the computer can block the user from winning. The double_threat() function creates a situation where the computer would have two possible wins to win the next turn. It checks whether at least 2 corner squares are empty then uses random.choice to pick the corners to create future moves. If none of the conditions are possible, then random.choice(available_spaces) is run to find the index of an available space and the computer plays in that space. The take_moves() function organises the logic using if statements.  
+
+This list and table represent an example of the board when winning_move != False: 
+
+spaces = [2,2,0,1,0,0,0,0,1] 
+
+O 
+
+O 
+
+ 
+
+X 
+
+ 
+
+ 
+
+ 
+
+  
+
+X 
+
+The computer (“O” or 0) is one move away from winning on top row, so the take_the_win() function would check each row, column, and diagonal, till it finds the 0 in [2,2,0] with the index 2. The index would be returned and be called into take_moves() the empty space would be replaced with the move. This would result in tan “O” at index 2. 
+
+spaces = [2,2,2,1,0,0,0,0,1] 
+
+O 
+
+O 
+
+O 
+
+X 
+
+ 
+
+ 
+
+ 
+
+  
+
+X 
+
+ 
+
+This list and table represent an example of the board when blocking_move != False: 
+
+spaces = [1,1,0,2,0,0,0,1,2] 
+
+X 
+
+X 
+
+ 
+
+O 
+
+ 
+
+ 
+
+ 
+
+X   
+
+O 
+
+The user (“X” or 1) is one move away from winning on top row, so the block() function would check each row, column, and diagonal, till it finds the 0 in [1,1,0] with the index 2. The index would be returned and be called into take_moves() the empty space would be replaced with the move. This would result in tan “O” at index 2. 
+
+ 
+
+The flow diagram below shows the logic in take_moves(): 
+
+Is win possible? 
+
+↓ 
+
+Yes 
+
+↓ 
+
+take_the_win() 
+
+↓ 
+
+No 
+
+↓ 
+
+Must I block? 
+
+↓ 
+
+Yes 
+
+↓ 
+
+block() 
+
+↓ 
+
+No 
+
+↓ 
+
+Is double threat possible? 
+
+↓ 
+
+Yes 
+
+↓ 
+
+double_threat() 
+
+↓ 
+
+No 
+
+↓ 
+
+Move = random.choice(available_spaces) 
+
+ 
+
+The detect_win() function performs the checks needed to determine if a player has won. It also creates a Play Again button that allows the player to start a new round. If the winner corresponds to 1, the string "player" is returned. If the value is 2, "computer" is returned. If no win is detected, the function returns False. 
+
+When the player presses Play Again, the play_again() function resets the board using spaces = [0,0,0,0,0,0,0,0,0], then updating the board by running the update_board() function. Resetting the board like this instead of running initialise() allows the scoreboard to be preserved, so the user can know the running total. 
+
+ 
+
+ 
+
+ 
